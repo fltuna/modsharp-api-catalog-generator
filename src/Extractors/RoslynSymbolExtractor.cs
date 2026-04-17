@@ -303,7 +303,9 @@ public sealed class RoslynSymbolExtractor : ISymbolExtractor
         {
             FullName = type.ToDisplayString(FullNameFormat),
             Name = type.Name,
-            Namespace = type.ContainingNamespace?.ToDisplayString() ?? string.Empty,
+            Namespace = (type.ContainingNamespace is null || type.ContainingNamespace.IsGlobalNamespace)
+                ? string.Empty
+                : type.ContainingNamespace.ToDisplayString(),
             ProjectName = projectName,
             Kind = kind,
             Modifiers = modifiers,

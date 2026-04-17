@@ -25,13 +25,10 @@ public sealed class MsBuildSolutionLoader : ISolutionLoader
             }
         };
 
-        var results = new List<Project>();
-
         if (!string.IsNullOrEmpty(options.SolutionPath))
         {
             _logger.LogInformation("Loading solution: {Solution}", options.SolutionPath);
-            var solution = await workspace.OpenSolutionAsync(options.SolutionPath, cancellationToken: cancellationToken);
-            results.AddRange(solution.Projects);
+            await workspace.OpenSolutionAsync(options.SolutionPath, cancellationToken: cancellationToken);
         }
 
         var projectPaths = (options.ProjectPaths ?? Array.Empty<string>()).ToList();
@@ -47,15 +44,15 @@ public sealed class MsBuildSolutionLoader : ISolutionLoader
         foreach (var path in projectPaths.Distinct(StringComparer.OrdinalIgnoreCase))
         {
             if (workspace.CurrentSolution.Projects.Any(p =>
-                    string.Equals(p.FilePath, path, StringComparison.OrdinalIgnoreCase)))
+                    string.Equals(NormalizePath(p.FilePath), NormalizePath(path), StringComparison.OrdinalIgnoreCase)))
             {
+                _logger.LogDebug("Already loaded transitively: {Path}", path);
                 continue;
             }
 
             try
             {
                 var proj = await workspace.OpenProjectAsync(path, cancellationToken: cancellationToken);
-                results.Add(proj);
                 _logger.LogInformation("Loaded project: {Name}", proj.Name);
             }
             catch (Exception ex)
@@ -64,8 +61,15 @@ public sealed class MsBuildSolutionLoader : ISolutionLoader
             }
         }
 
-        return results;
+        // Return every project currently in the workspace — including those that were
+        // brought in transitively via ProjectReference (Sharp.Shared, Sharp.Generator etc).
+        var all = workspace.CurrentSolution.Projects.ToList();
+        _logger.LogInformation("Total projects in workspace: {Count}", all.Count);
+        return all;
     }
+
+    private static string NormalizePath(string? path) =>
+        string.IsNullOrEmpty(path) ? string.Empty : Path.GetFullPath(path).Replace('\\', '/');
 
     private static IEnumerable<string> EnumerateCsproj(string root)
     {
