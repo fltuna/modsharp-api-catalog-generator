@@ -89,15 +89,15 @@ public sealed class MarkdownCatalogWriter : ICatalogWriter
         sb.AppendLine();
         sb.AppendLine("> Generation timestamp is kept in `.meta/generated-at` (gitignored) to keep committed files stable across re-runs on the same source commit.");
         sb.AppendLine();
-        sb.AppendLine("## プラグイン開発者向け (最優先)");
+        sb.AppendLine("## For plugin authors (start here)");
         sb.AppendLine();
-        sb.AppendLine("プラグインを書く際は、まず Sharp.Shared を参照すること:");
+        sb.AppendLine("Start with Sharp.Shared when writing a plugin:");
         sb.AppendLine();
         sb.AppendLine("→ @projects/Sharp.Shared/_index.md");
         sb.AppendLine();
-        sb.AppendLine("## プロジェクト一覧");
+        sb.AppendLine("## Projects");
         sb.AppendLine();
-        sb.AppendLine("| Project | Types | Generated | 詳細 |");
+        sb.AppendLine("| Project | Types | Generated | Details |");
         sb.AppendLine("|---|---|---|---|");
 
         foreach (var project in projects)
@@ -109,17 +109,17 @@ public sealed class MarkdownCatalogWriter : ICatalogWriter
         }
 
         sb.AppendLine();
-        sb.AppendLine("## 横断インデックス");
+        sb.AppendLine("## Cross-cutting indexes");
         sb.AppendLine();
-        sb.AppendLine("- 属性別: @indexes/by-attribute.md");
-        sb.AppendLine("- インターフェース実装: @indexes/by-interface.md");
-        sb.AppendLine("- エントリポイント: @indexes/entry-points.md");
-        sb.AppendLine("- Source Generator生成型: @indexes/generated-types.md");
+        sb.AppendLine("- By attribute: @indexes/by-attribute.md");
+        sb.AppendLine("- By implemented interface: @indexes/by-interface.md");
+        sb.AppendLine("- Entry points: @indexes/entry-points.md");
+        sb.AppendLine("- Source-generator-emitted types: @indexes/generated-types.md");
         sb.AppendLine();
-        sb.AppendLine("## 手動メンテ領域 (このカタログの外)");
+        sb.AppendLine("## Hand-maintained knowledge (outside this catalog)");
         sb.AppendLine();
-        sb.AppendLine("- `../patterns/` - 検証済みパターン");
-        sb.AppendLine("- `../gotchas.md` - ハマりどころ");
+        sb.AppendLine("- `../patterns/` — verified usage patterns");
+        sb.AppendLine("- `../gotchas.md` — gotchas");
         sb.AppendLine();
         sb.AppendLine("## Statistics");
         sb.AppendLine();
@@ -347,9 +347,9 @@ public sealed class MarkdownCatalogWriter : ICatalogWriter
         }
 
         var sb = new StringBuilder();
-        sb.AppendLine("# 属性別インデックス");
+        sb.AppendLine("# Index: by attribute");
         sb.AppendLine();
-        sb.AppendLine("型に付与された属性ごとの一覧。");
+        sb.AppendLine("Types grouped by the attributes applied to them.");
         sb.AppendLine();
 
         foreach (var (attr, list) in map)
@@ -389,7 +389,9 @@ public sealed class MarkdownCatalogWriter : ICatalogWriter
         }
 
         var sb = new StringBuilder();
-        sb.AppendLine("# インターフェース実装インデックス");
+        sb.AppendLine("# Index: by implemented interface");
+        sb.AppendLine();
+        sb.AppendLine("Types grouped by each interface they implement.");
         sb.AppendLine();
 
         foreach (var (iface, list) in map)
@@ -415,9 +417,9 @@ public sealed class MarkdownCatalogWriter : ICatalogWriter
         CancellationToken ct)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("# エントリポイント");
+        sb.AppendLine("# Entry points");
         sb.AppendLine();
-        sb.AppendLine("プラグイン/モジュールの起点となりやすい型。");
+        sb.AppendLine("Types that typically serve as the starting point for a plugin or module.");
         sb.AppendLine();
 
         // 1) Plugin/Service/Manager/Provider interfaces
@@ -524,10 +526,10 @@ public sealed class MarkdownCatalogWriter : ICatalogWriter
         CancellationToken ct)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("# Source Generator 生成型");
+        sb.AppendLine("# Source-generator-emitted types");
         sb.AppendLine();
-        sb.AppendLine("ModSharpのSource Generatorが生成した公開型の一覧。");
-        sb.AppendLine("エンティティ情報など、プラグイン開発で頻繁に使われる。");
+        sb.AppendLine("Public types produced by ModSharp's Source Generators.");
+        sb.AppendLine("Includes protobuf message stubs and entity metadata that plugins routinely consume.");
         sb.AppendLine();
 
         var total = 0;
@@ -561,7 +563,7 @@ public sealed class MarkdownCatalogWriter : ICatalogWriter
 
         if (total == 0)
         {
-            sb.AppendLine("(検出なし — ModSharp がビルドされていない可能性があります。)");
+            sb.AppendLine("(None found — ModSharp may not have been built before catalog generation.)");
             sb.AppendLine();
             _logger.LogWarning("No generated types found. Was ModSharp built before catalog generation?");
         }

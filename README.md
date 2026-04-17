@@ -1,41 +1,41 @@
 # ModSharpApiCatalog
 
-Roslyn ベースで ModSharp の公開 API を Markdown カタログに落とすツール。
+Roslyn-based tool that extracts ModSharp's public C# API into a Markdown catalog.
 
-## 要件
+## Requirements
 - .NET 10 SDK
-- 解析対象のソリューション/プロジェクトが **事前にビルドされていること**
-  (Source Generator 出力をカタログに含めるため)
+- The target solution / csproj tree has ideally been built once beforehand
+  so Source-Generator-emitted types are available
 
-## 使い方
+## Usage
 
 ```bash
-# ソリューションから
+# From a solution
 dotnet run --project . -- --solution path/to/app.sln --output ./catalog
 
-# csproj を含むディレクトリから再帰スキャン (ModSharp はこの方式)
+# By scanning a directory for csproj (ModSharp is used this way — it has no .sln)
 dotnet run --project . -- --scan path/to/modsharp --output ./catalog
 
-# 個別 csproj (複数指定可)
+# Individual csproj paths (may be repeated)
 dotnet run --project . -- --project a.csproj --project b.csproj --output ./catalog
 ```
 
-### オプション
-| Flag | 説明 |
+### Options
+| Flag | Description |
 |---|---|
-| `--solution <path>` | `.sln` ファイル |
-| `--scan <dir>` | ディレクトリを再帰スキャンして `.csproj` を収集 |
-| `--project <path>` | 個別 csproj (繰り返し指定可) |
-| `--output <dir>` | **必須**。カタログ出力先 |
-| `--source-root <dir>` | 相対パス計算に使う起点 (既定は `--scan` の値) |
-| `--config <path>` | YAML 設定 (将来拡張用、現時点で未使用) |
+| `--solution <path>` | Path to a `.sln` file |
+| `--scan <dir>` | Recursively scan a directory for `.csproj` files |
+| `--project <path>` | Specific csproj (may be passed multiple times) |
+| `--output <dir>` | **Required.** Catalog output directory |
+| `--source-root <dir>` | Base path used when relativizing source locations (defaults to `--scan` dir) |
+| `--config <path>` | Reserved for future YAML config; currently unused |
 
-## 出力
+## Output layout
 
 ```
 <output>/
 ├── _index.md
-├── _changelog.md              (2回目以降、差分がある場合のみ)
+├── _changelog.md              (on subsequent runs when a diff is detected)
 ├── projects/<Project>/_index.md
 ├── projects/<Project>/namespaces/<Namespace>.md
 ├── indexes/
@@ -46,29 +46,39 @@ dotnet run --project . -- --project a.csproj --project b.csproj --output ./catal
 └── .meta/
     ├── source-commit
     ├── source-hash
-    ├── generated-at           (ISO 8601)
+    ├── generated-at           (ISO 8601; typically gitignored downstream)
     ├── stats.json
-    └── snapshot.json          (差分検出用シグネチャスナップショット)
+    └── snapshot.json          (signature snapshot used for diffing)
 ```
 
-## Source Generator の扱い
-- ツールは `project.GetCompilationAsync()` 後、`project.AnalyzerReferences` に含まれる
-  Source Generator を `CSharpGeneratorDriver` で明示的に走らせ、生成物を含んだ
-  `Compilation` からシンボルを抽出する。
-- `.g.cs` / `.Generated.cs` や `[GeneratedCode]` をメタ情報(表示用)として保持する
-  が、**除外には使わない**。
-- 生成元情報は `catalog/indexes/generated-types.md` に集約される。
+## Source Generator handling
+- After `project.GetCompilationAsync()`, the tool collects every
+  `ISourceGenerator` from `project.AnalyzerReferences` and runs them
+  explicitly via `CSharpGeneratorDriver.RunGeneratorsAndUpdateCompilation`.
+  Symbols are extracted from the resulting compilation.
+- `.g.cs` / `.Generated.cs` file names and `[GeneratedCode]` attributes
+  are retained as metadata (the catalog marks these types with
+  `Generated: true`). They are **never used as exclusion criteria**.
+- An aggregated list of generator-emitted public types lives in
+  `catalog/indexes/generated-types.md`.
 
-## 設計
-- DI ベース。各コンポーネントを差し替え可能:
-  - `ISolutionLoader` (`MsBuildSolutionLoader`): sln/csproj ロード
-  - `ISymbolExtractor` (`RoslynSymbolExtractor`): 公開 API シンボル抽出
-  - `ICatalogWriter` (`MarkdownCatalogWriter`): Markdown 出力
-  - `IDiffDetector` (`JsonSnapshotDiffDetector`): 前回との差分検出
-  - `ICatalogGenerator` (`CatalogGenerator`): 全体オーケストレータ
+## Design
+DI-composed pipeline; every stage is replaceable:
 
-## 制限事項
-- LLM/AI API は一切呼ばない(ローカル Roslyn 解析のみ)
-- メソッドボディや実装コードは出力しない(シグネチャのみ)
-- `Engine/`, `Loader/`, `proto/`, `docfx/`, `.asset/`, テスト配下は除外
-- Source Generator が必要とする参照解決のため、事前の `dotnet build` を推奨
+- `ISolutionLoader` (`MsBuildSolutionLoader`) — loads `.sln` / `.csproj`
+- `ISymbolExtractor` (`RoslynSymbolExtractor`) — extracts public API symbols
+- `ICatalogWriter` (`MarkdownCatalogWriter`) — writes Markdown output
+- `IDiffDetector` (`JsonSnapshotDiffDetector`) — signature-based diff vs previous run
+- `ICatalogGenerator` (`CatalogGenerator`) — overall orchestrator
+
+## Limitations / constraints
+- No LLM / AI API calls — local Roslyn analysis only
+- Method bodies and implementation details are never emitted (signatures only)
+- Paths containing `/Tests/`, `/test/`, `.Tests.`, `.Test.`, `/docfx/`, `/.asset/`, `/Engine/`, `/Loader/`, `/proto/` are skipped
+- A successful `dotnet build` of the target tree is recommended so that
+  source generators can resolve every reference they need
+
+## Language policy
+Tool output and comments are in English. New features, error messages,
+log messages, and documentation should stay in English even if the
+contributor's working language is different.
