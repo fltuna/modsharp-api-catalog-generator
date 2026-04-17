@@ -93,7 +93,7 @@ public sealed class MarkdownCatalogWriter : ICatalogWriter
         sb.AppendLine();
         sb.AppendLine("Start with Sharp.Shared when writing a plugin:");
         sb.AppendLine();
-        sb.AppendLine("→ @projects/Sharp.Shared/_index.md");
+        sb.AppendLine("→ projects/Sharp.Shared/_index.md");
         sb.AppendLine();
         sb.AppendLine("## Projects");
         sb.AppendLine();
@@ -105,16 +105,16 @@ public sealed class MarkdownCatalogWriter : ICatalogWriter
             var typeCount = project.AllTypes.Count();
             var genCount = project.AllTypes.Count(t => t.IsGenerated);
             var bold = project.Name == "Sharp.Shared" ? "**" : "";
-            sb.AppendLine($"| {bold}{project.Name}{bold} | {typeCount} | {genCount} | @projects/{project.Name}/_index.md |");
+            sb.AppendLine($"| {bold}{project.Name}{bold} | {typeCount} | {genCount} | projects/{project.Name}/_index.md |");
         }
 
         sb.AppendLine();
         sb.AppendLine("## Cross-cutting indexes");
         sb.AppendLine();
-        sb.AppendLine("- By attribute: @indexes/by-attribute.md");
-        sb.AppendLine("- By implemented interface: @indexes/by-interface.md");
-        sb.AppendLine("- Entry points: @indexes/entry-points.md");
-        sb.AppendLine("- Source-generator-emitted types: @indexes/generated-types.md");
+        sb.AppendLine("- By attribute: indexes/by-attribute.md");
+        sb.AppendLine("- By implemented interface: indexes/by-interface.md");
+        sb.AppendLine("- Entry points: indexes/entry-points.md");
+        sb.AppendLine("- Source-generator-emitted types: indexes/generated-types.md");
         sb.AppendLine();
         sb.AppendLine("## Hand-maintained knowledge (outside this catalog)");
         sb.AppendLine();
@@ -361,7 +361,7 @@ public sealed class MarkdownCatalogWriter : ICatalogWriter
                          .ThenBy(x => x.Type.FullName, StringComparer.Ordinal))
             {
                 var nsSlug = SanitizeFileName(nsName.Length == 0 ? "_global" : nsName);
-                sb.AppendLine($"- `{type.FullName}` → @../projects/{proj}/namespaces/{nsSlug}.md");
+                sb.AppendLine($"- `{type.FullName}` → ../projects/{proj}/namespaces/{nsSlug}.md");
             }
             sb.AppendLine();
         }
@@ -403,7 +403,7 @@ public sealed class MarkdownCatalogWriter : ICatalogWriter
                          .ThenBy(x => x.Type.FullName, StringComparer.Ordinal))
             {
                 var nsSlug = SanitizeFileName(nsName.Length == 0 ? "_global" : nsName);
-                sb.AppendLine($"- `{type.FullName}` → @../projects/{proj}/namespaces/{nsSlug}.md");
+                sb.AppendLine($"- `{type.FullName}` → ../projects/{proj}/namespaces/{nsSlug}.md");
             }
             sb.AppendLine();
         }
@@ -438,7 +438,7 @@ public sealed class MarkdownCatalogWriter : ICatalogWriter
             foreach (var i in ifaces)
             {
                 var nsSlug = SanitizeFileName(i.Namespace.Length == 0 ? "_global" : i.Namespace);
-                sb.AppendLine($"- `{i.FullName}` → @../projects/{p.Name}/namespaces/{nsSlug}.md");
+                sb.AppendLine($"- `{i.FullName}` → ../projects/{p.Name}/namespaces/{nsSlug}.md");
             }
             sb.AppendLine();
         }
@@ -461,7 +461,7 @@ public sealed class MarkdownCatalogWriter : ICatalogWriter
             foreach (var b in bases)
             {
                 var nsSlug = SanitizeFileName(b.Namespace.Length == 0 ? "_global" : b.Namespace);
-                sb.AppendLine($"- `{b.FullName}` → @../projects/{p.Name}/namespaces/{nsSlug}.md");
+                sb.AppendLine($"- `{b.FullName}` → ../projects/{p.Name}/namespaces/{nsSlug}.md");
             }
             sb.AppendLine();
         }
@@ -481,7 +481,7 @@ public sealed class MarkdownCatalogWriter : ICatalogWriter
             foreach (var f in factories)
             {
                 var nsSlug = SanitizeFileName(f.Namespace.Length == 0 ? "_global" : f.Namespace);
-                sb.AppendLine($"- `{f.FullName}` → @../projects/{p.Name}/namespaces/{nsSlug}.md");
+                sb.AppendLine($"- `{f.FullName}` → ../projects/{p.Name}/namespaces/{nsSlug}.md");
             }
             sb.AppendLine();
         }
@@ -550,7 +550,7 @@ public sealed class MarkdownCatalogWriter : ICatalogWriter
                 sb.AppendLine($"### {nsName}");
                 foreach (var t in nsGroup.OrderBy(t => t.FullName, StringComparer.Ordinal))
                 {
-                    sb.Append($"- `{t.FullName}` → @../projects/{p.Name}/namespaces/{nsSlug}.md");
+                    sb.Append($"- `{t.FullName}` → ../projects/{p.Name}/namespaces/{nsSlug}.md");
                     if (!string.IsNullOrEmpty(t.Summary))
                     {
                         sb.Append($" — {t.Summary}");
