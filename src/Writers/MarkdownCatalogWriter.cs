@@ -86,7 +86,8 @@ public sealed class MarkdownCatalogWriter : ICatalogWriter
         sb.AppendLine("# ModSharp API Catalog");
         sb.AppendLine();
         sb.AppendLine($"Source Commit: {metadata.SourceCommit}");
-        sb.AppendLine($"Generated: {metadata.GeneratedAtUtc:yyyy-MM-ddTHH:mm:ssZ}");
+        sb.AppendLine();
+        sb.AppendLine("> Generation timestamp is kept in `.meta/generated-at` (gitignored) to keep committed files stable across re-runs on the same source commit.");
         sb.AppendLine();
         sb.AppendLine("## プラグイン開発者向け (最優先)");
         sb.AppendLine();
