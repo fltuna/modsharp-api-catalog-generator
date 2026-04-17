@@ -82,3 +82,33 @@ DI-composed pipeline; every stage is replaceable:
 Tool output and comments are in English. New features, error messages,
 log messages, and documentation should stay in English even if the
 contributor's working language is different.
+
+## License
+
+This tool is released under the **MIT License** — see [`LICENSE`](./LICENSE).
+
+The tool contains no code copied from ModSharp. It analyses whatever
+solution or csproj tree you point it at via Roslyn and emits Markdown.
+Using it against an AGPL-licensed codebase (ModSharp included) does
+not make the tool itself a derivative work; however, the **output**
+this tool produces from an AGPL source tree is a derivative of that
+source and inherits its license.
+
+### Third-party dependencies
+All runtime dependencies use permissive licenses. None of them impose
+copyleft obligations on this tool:
+
+| Package | License |
+|---|---|
+| `Microsoft.Build.Locator` | MIT |
+| `Microsoft.CodeAnalysis.CSharp` | MIT |
+| `Microsoft.CodeAnalysis.CSharp.Workspaces` | MIT |
+| `Microsoft.CodeAnalysis.Workspaces.MSBuild` | MIT |
+| `Microsoft.Build` / `.Framework` / `.Tasks.Core` / `.Utilities.Core` | MIT |
+| `Microsoft.Extensions.DependencyInjection` | MIT |
+| `Microsoft.Extensions.Logging` / `.Console` | MIT |
+| `System.CommandLine` | MIT |
+| `YamlDotNet` | MIT |
+| `xUnit` (test-only) | Apache-2.0 |
+| `xunit.runner.visualstudio` (test-only) | Apache-2.0 |
+| `Microsoft.NET.Test.Sdk` (test-only) | MIT |
